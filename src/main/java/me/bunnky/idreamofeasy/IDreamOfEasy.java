@@ -25,6 +25,7 @@ public class IDreamOfEasy extends JavaPlugin implements SlimefunAddon {
         getLogger().info(" ┻  ┻┛┛┗┗┛┛┗┛ ┗  ┗┛┻   ┗┛┛┗┗┛┗┛ ");
         getLogger().info("        IDOE by Bunnky          ");
         getLogger().info(" Slimefun Legacy maintenance build for Paper 26.2 ");
+        getLogger().info("✦ 🌙 Loading IDreamOfEasy... ✦ | Maintained by wickidcow");
 
         saveDefaultConfig();
         setupMetrics();
