@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: "1.0.3"
-  OUTPUT_NAME: "SF_IDreamOfEasy1.0.3.jar"
+  VERSION: "1.0.4"
+  OUTPUT_NAME: "SF_IDreamOfEasy1.0.4.jar"
 
 jobs:
   build:
@@ -33,7 +33,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Install checksum-verified Apache Maven 3.10.0
+      - name: Install checksum-verified Apache Maven 3.10.2
         run: bash idreamofeasy/scripts/install_maven_3_10.sh
       - name: Verify Legacy fork source policy
         working-directory: idreamofeasy
@@ -45,10 +45,10 @@ jobs:
             exit 1
           fi
           grep -q '^folia-supported: true$' src/main/resources/plugin.yml
-          grep -Fq '<version>1.0.3</version>' pom.xml
+          grep -Fq '<version>1.0.4</version>' pom.xml
           grep -Fq '<paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>' pom.xml
           grep -Fq '<finalName>SF_IDreamOfEasy${project.version}</finalName>' pom.xml
-      - name: Install latest Slimefun Legacy release into Maven local
+      - name: Install checksum-pinned Slimefun Legacy 4.1.82 into Maven local
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -56,12 +56,13 @@ jobs:
           set -euo pipefail
           DEP_DIR="$RUNNER_TEMP/slimefun-legacy"
           mkdir -p "$DEP_DIR"
-          TAG="$(gh api repos/wickidcow/Slimefun-Legacy/releases/latest --jq '.tag_name')"
-          ASSET_NAME="$(gh api repos/wickidcow/Slimefun-Legacy/releases/latest --jq '.assets[] | select(.name | endswith(".jar")) | .name' | head -n 1)"
+          TAG="v4.1.82"
+          ASSET_NAME="Slimefun-Legacy4.1.82.jar"
           test -n "$TAG"
           test -n "$ASSET_NAME"
           gh release download "$TAG" --repo wickidcow/Slimefun-Legacy --pattern "$ASSET_NAME" --dir "$DEP_DIR"
           test -s "$DEP_DIR/$ASSET_NAME"
+          printf '%s  %s\n' f77e4ee407881165406a1fd9a9da112dea3f79f32a499bbc4873d0fed0dd9522 "$DEP_DIR/$ASSET_NAME" | sha256sum --check --strict
           mvn -B org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file -Dfile="$DEP_DIR/$ASSET_NAME" -DgroupId=com.github.slimefun -DartifactId=Slimefun -Dversion=Legacy-SNAPSHOT -Dpackaging=jar -DgeneratePom=true
       - name: Verify Paper 1.21.11 baseline compilation
         working-directory: idreamofeasy
@@ -69,9 +70,9 @@ jobs:
       - name: Verify Paper 26.2 compilation
         working-directory: idreamofeasy
         run: mvn -B clean package "-Dpaper.version=[26.2.build,26.3)" -Dmaven.compiler.showDeprecation=true
-      - name: Verify Paper 26.3 alpha compilation
+      - name: Verify Paper 26.3 stable compilation
         working-directory: idreamofeasy
-        run: mvn -B clean package -Dpaper.version=26.3-rc-3.build.1-alpha -Dmaven.compiler.showDeprecation=true
+        run: mvn -B clean package -Dpaper.version=26.3.build.270-stable -Dmaven.compiler.showDeprecation=true
       - name: Build universal Java 21 release JAR
         working-directory: idreamofeasy
         run: mvn -B clean package -Dpaper.version=1.21.11-R0.1-SNAPSHOT
@@ -88,7 +89,7 @@ jobs:
           jar tf "$OUTPUT" >/dev/null
           if jar tf "$OUTPUT" | grep -qi 'guizhan'; then exit 1; fi
           PLUGIN_YML="$(unzip -p "$OUTPUT" plugin.yml)"
-          grep -q '^version: 1.0.3$' <<< "$PLUGIN_YML"
+          grep -q '^version: 1.0.4$' <<< "$PLUGIN_YML"
           grep -q '^folia-supported: true$' <<< "$PLUGIN_YML"
           MAIN_CLASS=$(awk '/^main:/ {print $2; exit}' <<< "$PLUGIN_YML")
           test -n "$MAIN_CLASS"
@@ -115,7 +116,7 @@ jobs:
             exit 1
           fi
           JAR="dist/${OUTPUT_NAME}"
-          NOTES="IDreamOfEasy 1.0.3 adds Paper 26.3 alpha compatibility validation while preserving Folia-safe scheduler work, Java 21 universal bytecode, a Paper 1.21.11 release baseline, and Paper 26.2 as the primary production target. Maven now emits ${OUTPUT_NAME} directly."
+          NOTES="IDreamOfEasy 1.0.4 includes maintained startup branding and stable Paper 26.3 compatibility validation while preserving Folia-safe scheduler work, Java 21 universal bytecode, a Paper 1.21.11 release baseline, and Paper 26.2 as the primary production target. Maven now emits ${OUTPUT_NAME} directly."
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1
