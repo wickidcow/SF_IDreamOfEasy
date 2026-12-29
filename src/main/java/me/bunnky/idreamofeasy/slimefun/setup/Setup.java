@@ -1080,7 +1080,8 @@ public class Setup {
         SlimefunItem alarmClockItem = new AlarmClock(group, alarmClock, RecipeType.MAGIC_WORKBENCH, alarmClockRecipe);
         SlimefunItem tomeOfEnlightenmentItem = new TomeOfEnlightenment(group, tomeOfEnlightenment, RecipeType.ENHANCED_CRAFTING_TABLE, tomeOfEnlightenmentRecipe);
 
-        SlimefunItem badOmenPotionItem = new SlimefunItem(group, badOmenPotion, RecipeType.JUICER, badOmenPotionRecipe);
+        // The Juicer only reads the first slot. The potion needs all five ingredients.
+        SlimefunItem badOmenPotionItem = new SlimefunItem(group, badOmenPotion, RecipeType.MAGIC_WORKBENCH, badOmenPotionRecipe);
 
         SlimefunItem flameheartIdolItem = new FlameheartIdol(group, flameheartIdol, RecipeType.MAGIC_WORKBENCH, flamheartIdolRecipe);
         SlimefunItem torrentIdolItem = new TorrentIdol(group, torrentIdol, RecipeType.MAGIC_WORKBENCH, torrentIdolRecipe);
